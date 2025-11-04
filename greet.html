@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Birthday Surprise</title>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background-color: black;
+      font-family: Arial, sans-serif;
+      overflow: hidden;
+      cursor: default;
+      transition: background-color 3s ease;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('hbdc.jpg') no-repeat center center fixed;
+      background-size: cover;
+      opacity: 0;
+      transition: opacity 3s ease;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    body.lit::before {
+      opacity: 1;
+    }
+
+    body.fade-out {
+      opacity: 0;
+      transition: opacity 1s ease;
+    }
+
+    .switch-container {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 200px;
+      height: 100px;
+      background-color: #ddd;
+      border-radius: 50px;
+      box-shadow: 0 0 10px #666;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: opacity 1.5s ease;
+      z-index: 2;
+    }
+
+    .switch-wrapper {
+      position: relative;
+      width: 160px;
+      height: 60px;
+      background-color: #ccc;
+      border: 2px solid #999;
+      border-radius: 30px;
+      box-shadow: inset 0 0 5px #666;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .switch-toggle {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      width: 50px;
+      height: 50px;
+      background-color: pink;
+      border-radius: 50%;
+      box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+      transition: left 1.5s ease, background-color 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .switch-wrapper.on .switch-toggle {
+      left: 105px;
+      background-color: purple;
+      color: #fff;
+    }
+
+    .image-container {
+      position: absolute;
+      top: 45%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      transition: opacity 3s ease;
+      z-index: 1;
+    }
+
+    .image-container img {
+      max-width: 80vw;
+      max-height: 80vh;
+    }
+
+    .continue-text {
+      position: absolute;
+      top: 90%;
+      left: 50%;
+      transform: translateX(-50%);
+      color: black;
+      font-size: 22px;
+      font-weight: bold;
+      opacity: 0;
+      transition: opacity 2s ease;
+      z-index: 3;
+      pointer-events: none;
+      text-shadow: 2px 2px 5px rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.5);
+      padding: 8px 16px;
+      border-radius: 12px;
+    }
+
+    .hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .visible {
+      opacity: 1;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="switch-container" id="switchBox">
+    <div class="switch-wrapper" onclick="turnOnLight(this)">
+      <div class="switch-toggle" id="toggleText">OFF</div>
+    </div>
+  </div>
+
+  <div class="image-container">
+    <img src="hbd1.png" alt="Birthday Surprise">
+  </div>
+
+  <div class="continue-text" id="continueText">Click anywhere to continue</div>
+
+  <script>
+    let readyToRedirect = false;
+
+    function turnOnLight(switchElement) {
+      switchElement.classList.add('on');
+      document.body.classList.add('lit');
+      document.getElementById('toggleText').textContent = 'ON';
+
+      // 🎵 Tell parent page (index.html) to start the background music
+      window.parent.postMessage('startMusic', '*');
+
+      // 🎉 Confetti burst when turning on
+      confetti({
+        particleCount: 150,
+        spread: 100,
+        origin: { y: 0.6 }
+      });
+
+      // Hide switch and reveal image
+      setTimeout(() => {
+        document.getElementById('switchBox').classList.add('hidden');
+        document.querySelector('.image-container').classList.add('visible');
+      }, 1500);
+
+      // Show “Click anywhere to continue” text
+      setTimeout(() => {
+        document.getElementById('continueText').classList.add('visible');
+        readyToRedirect = true;
+      }, 7000);
+    }
+
+    // When clicked after the reveal, tell parent to go to cake.html
+    document.addEventListener('click', () => {
+      if (readyToRedirect) {
+        document.body.classList.add('fade-out');
+        setTimeout(() => {
+          window.parent.postMessage('nextToCake', '*');
+        }, 1000);
+      }
+    });
+  </script>
+</body>
+</html>

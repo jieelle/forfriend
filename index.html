@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Birthday Surprise 🎉</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      background: black;
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 🎵 Background Music -->
+  <audio id="bgMusic" src="bday.mp3" loop></audio>
+
+  <!-- 🌟 The Main Frame -->
+  <iframe id="mainFrame" src="greet.html"></iframe>
+
+  <script>
+    const iframe = document.getElementById('mainFrame');
+    const music = document.getElementById('bgMusic');
+
+    // Listen for messages from child pages
+    window.addEventListener('message', (event) => {
+      if (event.data === 'startMusic') {
+        music.play().catch(err => console.log('Autoplay blocked:', err));
+      } else if (event.data === 'nextToCake') {
+        iframe.src = 'cake.html';
+      } else if (event.data === 'nextToMsg') {
+        iframe.src = 'msg.html';
+      }
+    });
+  </script>
+
+</body>
+</html>
